@@ -1,0 +1,14 @@
+<template>
+    <lightning-card title="Property Card" icon-name="custom:custom63">
+        <div class="slds-p-horizontal_medium slds-m-around_large">
+            <img src="https://via.placeholder.com/150" alt="Property Image" class="slds-m-bottom_small"/>
+            <p class="slds-text-body_regular">Property Name: {propertyName}</p>
+            <p class="slds-text-body_regular">Location: {location}</p>
+            <p class="slds-text-body_regular">Price: {price}</p>
+            <lightning-button onclick={handleViewDetails} label="View Details" variant="brand">
+                View Details
+            </lightning-button>
+        </div>
+
+    </lightning-card>
+</template>

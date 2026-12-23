@@ -1,0 +1,9 @@
+* {
+    padding: 20px;
+    margin-top: 30px;    
+}
+
+.custom-box {
+    font-size: 3 rem;
+    font-weight: 400;
+}
