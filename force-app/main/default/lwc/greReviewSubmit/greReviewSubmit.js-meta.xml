@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>GRE Review and Submit</masterLabel>
+    <description>
+        Screen 5: Display a complete summary of all captured data from Screens 1-4.
+        Allows GRE to review and confirm before submitting the save action.
+    </description>
+    <targets>
+        <target>lightning__AppPage</target>
+        <target>lightning__RecordPage</target>
+        <target>lightning__HomePage</target>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <!-- Inputs from previous screens -->
+            <property name="selectedProjectName" type="String" label="Selected Project Name"/>
+            <property name="customerName" type="String" label="Customer Name"/>
+            <property name="customerType" type="String" label="Customer Type"/>
+            <property name="customerMobile" type="String" label="Customer Mobile"/>
+            <property name="customerEmail" type="String" label="Customer Email"/>
+            <property name="customerCompany" type="String" label="Customer Company"/>
+            <property name="customerOccupation" type="String" label="Customer Occupation"/>
+            <property name="customerBudget" type="String" label="Customer Budget"/>
+            <property name="buyingTimeline" type="String" label="Buying Timeline"/>
+            <property name="purposeOfPurchase" type="String" label="Purpose of Purchase"/>
+            <property name="familySize" type="String" label="Family Size"/>
+            <property name="maritalStatus" type="String" label="Marital Status"/>
+            <property name="existingProperty" type="String" label="Existing Property"/>
+            <property name="siteVisitDate" type="String" label="Site Visit Date"/>
+            <property name="greName" type="String" label="GRE Name"/>
+            <property name="customerInterestLevel" type="String" label="Customer Interest Level"/>
+            <property name="visitOutcome" type="String" label="Visit Outcome"/>
+            <property name="visitStatus" type="String" label="Visit Status"/>
+            <property name="customerRemarks" type="String" label="Customer Remarks"/>
+            <property name="isNewCustomer" type="Boolean" label="Is New Customer"/>
+
+            <!-- Outputs -->
+            <property name="confirmSubmit" type="Boolean" role="outputOnly" label="Confirm Submit" description="Set to true when GRE confirms submission"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

@@ -1,0 +1,609 @@
+<template>
+    <lightning-card title={screenTitle} icon-name={screenIcon}>
+        <div class="slds-p-around_medium slds-grid slds-wrap">
+
+            <!-- ============================================
+                 SCREEN 1: Select Project
+                 ============================================ -->
+            <template if:true={showScreen1}>
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <p class="slds-text-heading_small slds-m-bottom_small">
+                        Select the project for this site visit:
+                    </p>
+                </div>
+
+                <template if:true={isLoadingProjects}>
+                    <div class="slds-col slds-size_1-of-1 slds-align_absolute-center slds-m-top_large">
+                        <lightning-spinner alternative-text="Loading projects..." size="medium"></lightning-spinner>
+                    </div>
+                </template>
+
+                <template if:false={isLoadingProjects}>
+                    <template if:true={projects.length}>
+                        <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                            <template for:each={projects} for:item="project">
+                                <div
+                                    key={project.Id}
+                                    class="slds-m-bottom_x-small slds-border_bottom slds-p-around_small"
+                                    onclick={handleProjectSelect}
+                                    data-id={project.Id}
+                                    data-name={project.Name}
+                                    title={project.Name}
+                                >
+                                    <div class="slds-grid slds-align_center">
+                                        <lightning-icon icon-name="standard:location" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                        <span class="{project.isSelected ? 'slds-text-color_brand slds-font-weight-bold' : 'slds-text-color_weak'}">
+                                            {project.label}
+                                        </span>
+                                        <template if:true={project.isSelected}>
+                                            <lightning-icon icon-name="utility:check" size="x-small" class="slds-m-left_x-small"></lightning-icon>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <template if:false={projects.length}>
+                        <div class="slds-col slds-size_1-of-1 slds-align_absolute-center slds-m-top_large">
+                            <p class="slds-text-color_weak">No projects available.</p>
+                        </div>
+                    </template>
+
+                    <template if:true={selectedProjectName}>
+                        <div class="slds-col slds-size_1-of-1 slds-m-top_medium slds-p-around_small slds-border slds-border_radius-medium slds-background_brand-lightest">
+                            <p class="slds-text-heading_small slds-m-bottom_xx-small">Selected Project:</p>
+                            <p><strong>{selectedProjectName}</strong></p>
+                        </div>
+                    </template>
+                </template>
+
+                <div class="slds-col slds-size_1-of-1 slds-text-align_center slds-m-top_medium">
+                    <lightning-button
+                        label="Next: Search Customer"
+                        variant="brand"
+                        onclick={nextScreen}
+                        disabled={hasNoProject}
+                        class="slds-button_medium">
+                    </lightning-button>
+                </div>
+            </template>
+
+            <!-- ============================================
+                 SCREEN 2: Search Customer
+                 ============================================ -->
+            <template if:true={showScreen2}>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_medium">
+                    <lightning-input
+                        label="Mobile Number"
+                        type="tel"
+                        value={mobile}
+                        onchange={handleMobileChange}
+                        required
+                        placeholder="Enter mobile number">
+                    </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_medium">
+                    <lightning-input
+                        label="Email (Optional)"
+                        type="email"
+                        value={email}
+                        onchange={handleEmailChange}
+                        placeholder="Enter email address">
+                    </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <lightning-button
+                        label="Search Customer"
+                        variant="brand"
+                        onclick={handleSearchCustomers}
+                        disabled={isSearchOrNoMobile}
+                        class="slds-m-right_small">
+                    </lightning-button>
+                    <lightning-button
+                        label="New Customer"
+                        variant="outline"
+                    onclick={handleNewCustomer}
+                        class="slds-m-right_small">
+                    </lightning-button>
+                    <lightning-button
+                        label="Clear"
+                        variant="base"
+                        onclick={handleClearSearch}
+                        class="slds-m-right_small">
+                    </lightning-button>
+                </div>
+
+                <template if:true={isSearching}>
+                    <div class="slds-col slds-size_1-of-1 slds-align_absolute-center slds-m-top_medium">
+                        <lightning-spinner alternative-text="Searching..." size="medium"></lightning-spinner>
+                    </div>
+                </template>
+
+                <template if:true={hasSearchResults}>
+                    <div class="slds-col slds-size_1-of-1 slds-m-top_medium">
+                        <p class="slds-text-heading_small slds-m-bottom_small">Select a customer:</p>
+                        <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_fixed-layout">
+                            <thead>
+                                <tr class="slds-line-height_reset">
+                                    <th class="slds-width_1-of-6" scope="col"><span class="slds-truncate" title="Type">Type</span></th>
+                                    <th class="slds-width_2-of-6" scope="col"><span class="slds-truncate" title="Name">Name</span></th>
+                                    <th class="slds-width_1-of-6" scope="col"><span class="slds-truncate" title="Mobile">Mobile</span></th>
+                                    <th class="slds-width_1-of-6" scope="col"><span class="slds-truncate" title="Email">Email</span></th>
+                                    <th class="slds-width_1-of-6" scope="col"><span class="slds-truncate" title="Company / Account">Company / Account</span></th>
+                                    <th class="slds-width_1-of-6" scope="col"><span class="slds-truncate" title="Action">Action</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={searchResults} for:item="result">
+                                    <tr key={result.id} class="slds-hint-parent">
+                                        <td class="slds-cell-wrap"><span class="slds-truncate">{result.type}</span></td>
+                                        <td class="slds-cell-wrap"><span class="slds-truncate">{result.name}</span></td>
+                                        <td class="slds-cell-wrap"><span class="slds-truncate">{result.phone || 'N/A'}</span></td>
+                                        <td class="slds-cell-wrap"><span class="slds-truncate">{result.email || 'N/A'}</span></td>
+                                        <td class="slds-cell-wrap"><span class="slds-truncate">{result.company || result.accountName || 'N/A'}</span></td>
+                                        <td class="slds-cell-wrap">
+                                            <lightning-button
+                                                label="Select"
+                                                variant="base"
+                                                onclick={handleSelectCustomer}
+                                                data-id={result.id}
+                                                class="slds-button_neutral">
+                                            </lightning-button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </template>
+
+                <template if:true={hasSearched}>
+                    <template if:false={hasSearchResults}>
+                        <div class="slds-col slds-size_1-of-1 slds-align_absolute-center slds-m-top_medium">
+                            <p class="slds-text-color_weak">No matching customers found.</p>
+                        </div>
+                    </template>
+                </template>
+
+                <template if:true={selectedCustomer}>
+                    <div class="slds-col slds-size_1-of-1 slds-m-top_medium slds-p-around_small slds-border slds-border_radius-medium slds-background_brand-lightest">
+                        <p class="slds-text-heading_small slds-m-bottom_xx-small">Selected Customer:</p>
+                        <p><strong>Name:</strong> {selectedCustomer.name}</p>
+                        <p><strong>Type:</strong> {selectedCustomer.type}</p>
+                        <p><strong>Mobile:</strong> {selectedCustomer.phone || 'N/A'}</p>
+                        <p><strong>Email:</strong> {selectedCustomer.email || 'N/A'}</p>
+                        <p><strong>Company / Account:</strong> {selectedCustomer.company || 'N/A'}</p>
+                        <template if:true={selectedCustomer.isConverted}>
+                            <p class="slds-text-color_error slds-text-size_small slds-m-top_small">
+                                <strong>Note:</strong> This Lead is already converted.
+                            </p>
+                        </template>
+                        <lightning-button label="Change Selection" variant="base" onclick={handleClearSearch} class="slds-m-top_x-small"></lightning-button>
+                    </div>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-text-align_center slds-m-top_medium">
+                    <lightning-button
+                        label="Back"
+                        variant="base"
+                        onclick={prevScreen}
+                        class="slds-m-right_medium">
+                    </lightning-button>
+                    <lightning-button
+                        label="Next: Customer Info"
+                        variant="brand"
+                        onclick={nextScreen}
+                        disabled={noCustomerSelected}
+                        class="slds-button_medium">
+                    </lightning-button>
+                </div>
+            </template>
+            </template>
+
+            <!-- ============================================
+                 SCREEN 3: Customer Information
+                 ============================================ -->
+            <!-- ============================================
+                 SCREEN 3: Customer Information
+                 ============================================ -->
+            <template if:true={showScreen3}>
+                
+                <!-- Customer Identity Section -->
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <p class="slds-text-heading_small slds-m-bottom_small">Customer Information</p>
+                    <div class="slds-grid slds-wrap">
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                            <lightning-input label="Customer Type" value={customerTypeDisplay} readonly></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                            <template if:true={showExistingCustomerInfo}>
+                                <lightning-input label="Name" value={customerName} readonly></lightning-input>
+                            </template>
+                            <template if:false={showExistingCustomerInfo}>
+                                <lightning-input label="Full Name *" value={customerName} onchange={handleNameChange} required></lightning-input>
+                            </template>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                            <template if:true={showExistingCustomerInfo}>
+                                <lightning-input label="Mobile" type="tel" value={existingMobile} readonly></lightning-input>
+                            </template>
+                            <template if:false={showExistingCustomerInfo}>
+                                <lightning-input label="Mobile Number *" type="tel" value={customerMobile} onchange={handleMobileChangeScreen3} required></lightning-input>
+                            </template>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                            <template if:true={showExistingCustomerInfo}>
+                                <lightning-input label="Email" type="email" value={existingEmail} readonly></lightning-input>
+                            </template>
+                            <template if:false={showExistingCustomerInfo}>
+                                <lightning-input label="Email Address" type="email" value={customerEmail} onchange={handleEmailChangeScreen3} placeholder="name@example.com"></lightning-input>
+                            </template>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                            <template if:true={showExistingCustomerInfo}>
+                                <lightning-input label="Company / Account" value={existingCompany} readonly></lightning-input>
+                            </template>
+                            <template if:false={showExistingCustomerInfo}>
+                                <lightning-input label="Company / Organization" value={customerCompany} onchange={handleCompanyChange} placeholder="Enter company name"></lightning-input>
+                            </template>
+                        </div>
+                    </div>
+                </div>  
+                <!-- Professional Information (Editable for ALL) -->
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Professional Information</h3>
+                    <div class="slds-grid slds-wrap">
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                            <lightning-input label="Occupation" value={customerOccupation} onchange={handleOccupationChange} placeholder="Enter occupation"></lightning-input>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Property Interest (Editable for ALL) -->
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Property Interest</h3>
+                    <div class="slds-grid slds-wrap">
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                            <lightning-input label="Budget" type="number" value={customerBudget} onchange={handleBudgetChange} placeholder="Enter budget"></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                            <lightning-combobox label="Buying Timeline" value={buyingTimeline} options={buyingTimelineOptions} onchange={handleBuyingTimelineChange} placeholder="Select timeline"></lightning-combobox>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                            <lightning-combobox label="Purpose of Purchase" value={purposeOfPurchase} options={purposeOfPurchaseOptions} onchange={handlePurposeOfPurchaseChange} placeholder="Select purpose"></lightning-combobox>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                            <lightning-combobox label="Existing Property Ownership" value={existingProperty} options={existingPropertyOptions} onchange={handleExistingPropertyChange} placeholder="Select"></lightning-combobox>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <p class="slds-text-color_weak slds-text-size_small">
+                        <template if:true={showExistingCustomerInfo}>
+                            Existing customer details are read-only for Name/Mobile/Email. Professional and property details can be updated.
+                        </template>
+                        <template if:false={showExistingCustomerInfo}>
+                            A new Lead will be created for this customer and assigned to a Pre-Sales owner. No Account, Contact, or Opportunity will be created at this stage.
+                        </template>
+                    </p>
+                </div>
+                
+                <div class="slds-col slds-size_1-of-1 slds-text-align_center slds-m-top_medium">
+                    <lightning-button
+                        label="Back"
+                        variant="base"
+                        onclick={prevScreen}
+                        class="slds-m-right_medium">
+                    </lightning-button>
+                    <lightning-button
+                        label="Next: Visit Details"
+                        variant="brand"
+                        onclick={nextScreen}
+                        disabled={cannotProceed}
+                        class="slds-button_medium">
+                    </lightning-button>
+                </div>
+            </template>
+
+            <!-- ============================================
+                 SCREEN 4: Site Visit Details
+                 ============================================ -->
+            <template if:true={showScreen4}>
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <p class="slds-text-heading_small slds-m-bottom_small">Selected Project (Read-Only)</p>
+                    <div class="slds-p-around_small slds-border slds-border_radius-medium slds-background_brand-lightest">
+                        <p><strong>Project:</strong> {selectedProjectName}</p>
+                    </div>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_medium">
+                    <lightning-input
+                        label="Site Visit Date *"
+                        type="date"
+                        value={siteVisitDate}
+                        onchange={handleSiteVisitDateChange}
+                        required>
+                    </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_medium">
+                    <lightning-input
+                        label="GRE Name *"
+                        value={greName}
+                        onchange={handleGRENameChange}
+                        required
+                        readonly>
+                    </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_medium">
+                    <lightning-combobox
+                        label="Visit Status *"
+                        value={visitStatus}
+                        options={visitStatusOptions}
+                        onchange={handleVisitStatusChange}
+                        required>
+                    </lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_medium">
+                    <lightning-combobox
+                        label="Customer Interest Level (Qualification) *"
+                        value={customerInterestLevel}
+                        options={interestLevelOptions}
+                        onchange={handleInterestLevelChange}
+                        required>
+                    </lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_medium">
+                    <lightning-combobox
+                        label="Visit Outcome"
+                        value={visitOutcome}
+                        options={visitOutcomeOptions}
+                        onchange={handleVisitOutcomeChange}>
+                    </lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <lightning-textarea
+                        label="Customer Remarks / Feedback"
+                        value={customerRemarks}
+                        onchange={handleRemarksChange}
+                        placeholder="Enter customer feedback and remarks from the site visit">
+                    </lightning-textarea>
+                </div>
+
+                <template if:true={validationErrors.length}>
+                    <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                        <template for:each={validationErrors} for:item="error">
+                            <p key={error} class="slds-text-color_error slds-text-size_small">{error}</p>
+                        </template>
+                    </div>
+                </template>
+
+                <div class="slds-col slds-size_1-of-1 slds-text-align_center slds-m-top_medium">
+                    <lightning-button
+                        label="Back"
+                        variant="base"
+                        onclick={prevScreen}
+                        class="slds-m-right_medium">
+                    </lightning-button>
+                    <lightning-button
+                        label="Next: Review"
+                        variant="brand"
+                        onclick={nextScreen}
+                        disabled={cannotProceed}
+                        class="slds-button_medium">
+                    </lightning-button>
+                </div>
+            </template>
+
+            <!-- ============================================
+                 SCREEN 5: Review and Submit
+                 ============================================ -->
+            <template if:true={showScreen5}>
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Project</h3>
+                    <div class="slds-p-around_small slds-border slds-border_radius-medium slds-background_brand-lightest">
+                        <p><strong>Selected Project:</strong> {formatValue(selectedProjectName)}</p>
+                    </div>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Customer Information</h3>
+                    <div class="slds-grid slds-wrap">
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                            <p><strong>Customer Type:</strong> {formatValue(selectedCustomer ? selectedCustomer.type : (isNewCustomer ? 'New' : ''))}</p>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                            <p><strong>Name:</strong> {formatValue(customerName)}</p>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                            <p><strong>Mobile:</strong> {formatValue(customerMobile)}</p>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                            <p><strong>Email:</strong> {formatValue(customerEmail)}</p>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                            <p><strong>Company / Account:</strong> {formatValue(customerCompany)}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <template if:true={showNewCustomerForm}>
+                    <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                        <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Personal &amp; Professional Details</h3>
+                        <div class="slds-grid slds-wrap">
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                                <p><strong>Occupation:</strong> {formatValue(customerOccupation)}</p>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                                <p><strong>Budget:</strong> {formatValue(customerBudget)}</p>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                                <p><strong>Buying Timeline:</strong> {formatValue(buyingTimeline)}</p>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                                <p><strong>Purpose of Purchase:</strong> {formatValue(purposeOfPurchase)}</p>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                                <p><strong>Family Size:</strong> {formatValue(familySize)}</p>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                                <p><strong>Marital Status:</strong> {formatValue(maritalStatus)}</p>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                                <p><strong>Existing Property:</strong> {formatValue(existingProperty)}</p>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Site Visit Details</h3>
+                    <div class="slds-grid slds-wrap">
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                            <p><strong>Visit Date:</strong> {formatValue(siteVisitDate)}</p>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                            <p><strong>GRE Name:</strong> {formatValue(greName)}</p>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                            <p><strong>Interest Level:</strong> {formatValue(customerInterestLevel)}</p>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                            <p><strong>Visit Outcome:</strong> {formatValue(visitOutcome)}</p>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                            <p><strong>Visit Status:</strong> {formatValue(visitStatus)}</p>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-m-bottom_small">
+                            <p><strong>Customer Remarks:</strong> {formatValue(customerRemarks)}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <template if:true={validationErrors.length}>
+                    <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                        <template for:each={validationErrors} for:item="error">
+                            <p key={error} class="slds-text-color_error slds-text-size_small">{error}</p>
+                        </template>
+                    </div>
+                </template>
+
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium slds-align_absolute-center">
+                    <lightning-input
+                        type="toggle"
+                        label="I confirm that all information above is correct and ready to submit"
+                        checked={isConfirmed}
+                        onchange={handleConfirmChange}>
+                    </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-text-align_center slds-m-top_medium">
+                    <lightning-button
+                        label="Back"
+                        variant="base"
+                        onclick={prevScreen}
+                        class="slds-m-right_medium">
+                    </lightning-button>
+                    <lightning-button
+                        label="Confirm and Submit"
+                        variant="brand"
+                        onclick={handleSubmit}
+                        disabled={submitDisabled}
+                        class="slds-button_medium">
+                    </lightning-button>
+                </div>
+            </template>
+
+            <!-- ============================================
+                 SCREEN 6: Success
+                 ============================================ -->
+            <template if:true={showScreen6}>
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <div class="slds-p-around_medium slds-border slds-border_radius-medium slds-background_brand-lightest slds-text-align_center">
+                        <h1 class="slds-text-heading_medium slds-text-color_brand">Site Visit Submitted Successfully!</h1>
+                        <p class="slds-text-color_weak slds-m-top_small">
+                            Your site visit information has been saved.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_medium">
+                    <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Customer Details</h3>
+                    <div class="slds-p-around_small slds-border slds-border_radius-medium slds-box slds-theme_shade">
+                        <p><strong>Customer Name:</strong> {formatValue(customerName)}</p>
+                        <p><strong>Customer Type:</strong> {formatValue(selectedCustomer ? selectedCustomer.type : (isNewCustomer ? 'New' : ''))}</p>
+                        <template if:true={isNewCustomer}>
+                            <p class="slds-text-color_weak slds-text-size-small">New customer record created.</p>
+                        </template>
+                        <template if:false={isNewCustomer}>
+                            <p class="slds-text-color_weak slds-text-size-small">Existing customer record reused — no duplicate created.</p>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_medium">
+                    <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Project Details</h3>
+                    <div class="slds-p-around_small slds-border slds-border_radius-medium slds-box slds-theme_shade">
+                        <p><strong>Selected Project:</strong> {formatValue(selectedProjectName)}</p>
+                    </div>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Site Visit Record</h3>
+                    <div class="slds-p-around_small slds-border slds-border_radius-medium slds-box slds-theme_shade">
+                        <p><strong>Site Visit Number:</strong> {formatValue(siteVisitNumber)}</p>
+                        <template if:true={siteVisitId}>
+                            <p class="slds-text-color_weak slds-text-size-small">
+                                Record Id: {siteVisitId}
+                            </p>
+                        </template>
+                    </div>
+                </div>
+
+                <template if:true={leadCreated}>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_medium">
+                        <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Lead Created</h3>
+                        <div class="slds-p-around_small slds-border slds-border_radius-medium slds-box slds-theme_success">
+                            <p><strong>Lead Id:</strong> {formatValue(leadId)}</p>
+                            <p class="slds-text-color_weak slds-text-size-small">
+                                A new Lead was created and assigned to a Pre-Sales owner.
+                            </p>
+                        </div>
+                    </div>
+                </template>
+
+                <template if:true={opportunityCreated}>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_medium">
+                        <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Opportunity Created</h3>
+                        <div class="slds-p-around_small slds-border slds-border_radius-medium slds-box slds-theme_success">
+                            <p><strong>Opportunity Id:</strong> {formatValue(opportunityId)}</p>
+                            <p class="slds-text-color_weak slds-text-size-small">
+                                An Opportunity was created for this customer and project.
+                            </p>
+                        </div>
+                    </div>
+                </template>
+
+                <div class="slds-col slds-size_1-of-1 slds-text-align_center slds-m-top_large">
+                    <lightning-button
+                        label="Create Another Site Visit"
+                        variant="brand"
+                        onclick={handleNewSiteVisit}
+                        class="slds-m-right_medium">
+                    </lightning-button>
+                </div>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>
+
+

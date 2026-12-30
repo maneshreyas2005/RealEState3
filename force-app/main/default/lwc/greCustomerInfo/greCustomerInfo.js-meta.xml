@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>GRE Customer Information</masterLabel>
+    <description>
+        Screen 3: Capture comprehensive personal and professional customer information.
+        For existing customers: displays fetched data (read-only). For new customers:
+        captures all details for Lead creation.
+    </description>
+    <targets>
+        <target>lightning__AppPage</target>
+        <target>lightning__RecordPage</target>
+        <target>lightning__HomePage</target>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <!-- Inputs from Screen 2 -->
+            <property name="customerId" type="String" label="Customer Id"/>
+            <property name="customerType" type="String" label="Customer Type"/>
+            <property name="customerName" type="String" label="Customer Name"/>
+            <property name="customerMobile" type="String" label="Customer Mobile"/>
+            <property name="customerEmail" type="String" label="Customer Email"/>
+            <property name="customerCompany" type="String" label="Customer Company/Account"/>
+            <property name="isConvertedLead" type="Boolean" label="Is Converted Lead"/>
+            <property name="isNewCustomer" type="Boolean" label="Is New Customer"/>
+            <!-- Outputs to Screen 4+ -->
+            <property name="outCustomerName" type="String" role="outputOnly" label="Final Customer Name"/>
+            <property name="outCustomerMobile" type="String" role="outputOnly" label="Final Customer Mobile"/>
+            <property name="outCustomerEmail" type="String" role="outputOnly" label="Final Customer Email"/>
+            <property name="outCustomerCompany" type="String" role="outputOnly" label="Final Customer Company"/>
+            <property name="outCustomerOccupation" type="String" role="outputOnly" label="Customer Occupation"/>
+            <property name="outCustomerBudget" type="String" role="outputOnly" label="Customer Budget"/>
+            <property name="outBuyingTimeline" type="String" role="outputOnly" label="Buying Timeline"/>
+            <property name="outPurposeOfPurchase" type="String" role="outputOnly" label="Purpose of Purchase"/>
+            <property name="outFamilySize" type="String" role="outputOnly" label="Family Size"/>
+            <property name="outMaritalStatus" type="String" role="outputOnly" label="Marital Status"/>
+            <property name="outExistingProperty" type="String" role="outputOnly" label="Existing Property Ownership"/>
+            <property name="outIsNewCustomer" type="Boolean" role="outputOnly" label="Final Is New Customer"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

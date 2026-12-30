@@ -1,0 +1,131 @@
+<template>
+    <lightning-card title="Step 2: Search Customer" icon-name="standard:contact">
+        <div class="slds-p-around_medium slds-grid slds-wrap">
+
+            <!-- Search inputs -->
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_medium">
+                <lightning-input
+                    label="Mobile Number"
+                    type="tel"
+                    value={mobile}
+                    onchange={handleMobileChange}
+                    required
+                    placeholder="Enter mobile number">
+                </lightning-input>
+            </div>
+
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_medium">
+                <lightning-input
+                    label="Email (Optional)"
+                    type="email"
+                    value={email}
+                    onchange={handleEmailChange}
+                    placeholder="Enter email address">
+                </lightning-input>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                <lightning-button
+                    label="Search Customer"
+                    variant="brand"
+                    onclick={handleSearch}
+                    disabled={isSearchDisabled}
+                    class="slds-m-right_small">
+                </lightning-button>
+                <lightning-button
+                    label="New Customer"
+                    variant="outline"
+                    onclick={handleNewCustomer}
+                    class="slds-m-right_small">
+                </lightning-button>
+                <lightning-button
+                    label="Clear"
+                    variant="base"
+                    onclick={handleClear}
+                    class="slds-m-right_small">
+                </lightning-button>
+            </div>
+
+            <!-- Loading indicator -->
+            <template if:true={isLoading}>
+                <div class="slds-col slds-size_1-of-1 slds-align_absolute-center slds-m-top_medium">
+                    <lightning-spinner alternative-text="Searching..." size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <!-- Search results -->
+            <template if:true={hasResults}>
+                <div class="slds-col slds-size_1-of-1 slds-m-top_medium">
+                    <p class="slds-text-heading_small slds-m-bottom_small">Select a customer:</p>
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_fixed-layout">
+                        <thead>
+                            <tr class="slds-line-height_reset">
+                                <th class="slds-width_1-of-6" scope="col"><span class="slds-truncate" title="Type">Type</span></th>
+                                <th class="slds-width_2-of-6" scope="col"><span class="slds-truncate" title="Name">Name</span></th>
+                                <th class="slds-width_1-of-6" scope="col"><span class="slds-truncate" title="Mobile">Mobile</span></th>
+                                <th class="slds-width_1-of-6" scope="col"><span class="slds-truncate" title="Email">Email</span></th>
+                                <th class="slds-width_1-of-6" scope="col"><span class="slds-truncate" title="Company / Account">Company / Account</span></th>
+                                <th class="slds-width_1-of-6" scope="col"><span class="slds-truncate" title="Action">Action</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={searchResults} for:item="result">
+                                <tr key={result.id} class="slds-hint-parent">
+                                    <td class="slds-cell-wrap"><span class="slds-truncate">{result.type}</span></td>
+                                    <td class="slds-cell-wrap"><span class="slds-truncate">{result.name}</span></td>
+                                    <td class="slds-cell-wrap"><span class="slds-truncate">{result.phone || 'N/A'}</span></td>
+                                    <td class="slds-cell-wrap"><span class="slds-truncate">{result.email || 'N/A'}</span></td>
+                                    <td class="slds-cell-wrap"><span class="slds-truncate">{result.company || result.accountName || 'N/A'}</span></td>
+                                    <td class="slds-cell-wrap">
+                                        <lightning-button
+                                            label="Select"
+                                            variant="base"
+                                            onclick={handleSelect}
+                                            data-id={result.id}
+                                            data-name={result.name}
+                                            data-type={result.type}
+                                            data-phone={result.phone}
+                                            data-email={result.email}
+                                            data-company={result.company}
+                                            data-accountname={result.accountName}
+                                            data-isconverted={result.isConverted}
+                                            class="slds-button_neutral">
+                                        </lightning-button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </template>
+
+            <template if:false={isLoading}>
+                <template if:false={hasResults}>
+                    <template if:true={searched}>
+                        <div class="slds-col slds-size_1-of-1 slds-align_absolute-center slds-m-top_medium">
+                            <p class="slds-text-color_weak">No matching customers found.</p>
+                        </div>
+                    </template>
+                </template>
+            </template>
+
+            <!-- Selected customer summary -->
+            <template if:true={selectedCustomer}>
+                <div class="slds-col slds-size_1-of-1 slds-m-top_medium slds-p-around_small slds-border slds-border_radius-medium slds-background_brand-lightest">
+                    <p class="slds-text-heading_small slds-m-bottom_xx-small">Selected Customer:</p>
+                    <p><strong>Name:</strong> {selectedCustomer.name}</p>
+                    <p><strong>Type:</strong> {selectedCustomer.type}</p>
+                    <p><strong>Mobile:</strong> {selectedCustomer.phone || 'N/A'}</p>
+                    <p><strong>Email:</strong> {selectedCustomer.email || 'N/A'}</p>
+                    <p><strong>Company / Account:</strong> {selectedCustomer.company || selectedCustomer.accountName || 'N/A'}</p>
+                    <template if:true={selectedCustomer.isConverted}>
+                        <p class="slds-text-color_error slds-text-size_small"><strong>Note:</strong> This Lead is already converted.</p>
+                    </template>
+                    <lightning-button label="Change Selection" variant="base" onclick={handleClearSelection} class="slds-m-top_x-small"></lightning-button>
+                </div>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

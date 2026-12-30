@@ -1,0 +1,182 @@
+<template>
+    <lightning-card title={cardTitle} icon-name={cardIcon}>
+        <div class="slds-p-around_medium slds-grid slds-wrap">
+
+            <!-- ============ EXISTING CUSTOMER (Read-only) ============ -->
+            <template if:true={showExistingCustomerInfo}>
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <p class="slds-text-heading_small slds-m-bottom_small">Existing Customer Details (Read-Only)</p>
+                    <div class="slds-grid slds-wrap">
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                            <lightning-input label="Customer Type" value={customerType} readonly></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                            <lightning-input label="Customer Id" value={customerId} readonly></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                            <lightning-input label="Name" value={customerName} readonly></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                            <lightning-input label="Mobile" type="tel" value={existingMobile} readonly></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                            <lightning-input label="Email" type="email" value={existingEmail} readonly></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                            <lightning-input label="Company / Account" value={existingCompany} readonly></lightning-input>
+                        </div>
+                    </div>
+                    <template if:true={isConvertedLead}>
+                        <p class="slds-text-color_error slds-text-size_small slds-m-top_small">
+                            <strong>Note:</strong> This Lead is already converted. Site visit will link to existing Contact/Account.
+                        </p>
+                    </template>
+                    <p class="slds-text-color_weak slds-text-size_small slds-m-top_small">
+                        Existing customer information is read-only. No new Lead, Account, or Contact will be created.
+                    </p>
+                </div>
+            </template>
+
+            <!-- ============ NEW CUSTOMER (Full Form) ============ -->
+            <template if:true={showNewCustomerForm}>
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <p class="slds-text-heading_small slds-m-bottom_small">Personal &amp; Professional Information</p>
+
+                    <!-- Personal Information Section -->
+                    <div class="slds-m-bottom_medium">
+                        <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Personal Information</h3>
+                        <div class="slds-grid slds-wrap">
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                                <lightning-input
+                                    label="Full Name *"
+                                    value={editing.name}
+                                    onchange={handleNameChange}
+                                    required
+                                    placeholder="Enter full name">
+                                </lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                                <lightning-input
+                                    label="Mobile Number *"
+                                    type="tel"
+                                    value={editing.mobile}
+                                    onchange={handleMobileChange}
+                                    required
+                                    placeholder="Enter mobile number">
+                                </lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                                <lightning-input
+                                    label="Email Address"
+                                    type="email"
+                                    value={editing.email}
+                                    onchange={handleEmailChange}
+                                    placeholder="name@example.com">
+                                </lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                                <lightning-input
+                                    label="Marital Status"
+                                    value={editing.maritalStatus}
+                                    onchange={handleMaritalStatusChange}
+                                    placeholder="Select">
+                                </lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                                <lightning-input
+                                    label="Family Size"
+                                    value={editing.familySize}
+                                    onchange={handleFamilySizeChange}
+                                    placeholder="Select">
+                                </lightning-input>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Professional Information Section -->
+                    <div class="slds-m-bottom_medium">
+                        <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Professional Information</h3>
+                        <div class="slds-grid slds-wrap">
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                                <lightning-input
+                                    label="Company / Organization"
+                                    value={editing.company}
+                                    onchange={handleCompanyChange}
+                                    placeholder="Enter company name">
+                                </lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                                <lightning-input
+                                    label="Occupation"
+                                    value={editing.occupation}
+                                    onchange={handleOccupationChange}
+                                    placeholder="Enter occupation">
+                                </lightning-input>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property Interest Section -->
+                    <div class="slds-m-bottom_medium">
+                        <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Property Interest</h3>
+                        <div class="slds-grid slds-wrap">
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                                <lightning-input
+                                    label="Budget"
+                                    type="number"
+                                    value={editing.budget}
+                                    onchange={handleBudgetChange}
+                                    placeholder="Enter budget">
+                                </lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                                <lightning-combobox
+                                    label="Buying Timeline"
+                                    value={editing.buyingTimeline}
+                                    options={buyingTimelineOptions}
+                                    onchange={handleBuyingTimelineChange}
+                                    placeholder="Select timeline">
+                                </lightning-combobox>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                                <lightning-combobox
+                                    label="Purpose of Purchase"
+                                    value={editing.purposeOfPurchase}
+                                    options={purposeOfPurchaseOptions}
+                                    onchange={handlePurposeOfPurchaseChange}
+                                    placeholder="Select purpose">
+                                </lightning-combobox>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                                <lightning-combobox
+                                    label="Existing Property Ownership"
+                                    value={editing.existingProperty}
+                                    options={existingPropertyOptions}
+                                    onchange={handleExistingPropertyChange}
+                                    placeholder="Select">
+                                </lightning-combobox>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                        <p class="slds-text-color_weak slds-text-size_small">
+                            A new Lead will be created for this customer and assigned to a Pre-Sales owner.
+                            No Account, Contact, or Opportunity will be created at this stage.
+                        </p>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Validation errors -->
+            <template if:true={validationErrors.length}>
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <template for:each={validationErrors} for:item="error">
+                        <p key={error} class="slds-text-color_error slds-text-size_small">{error}</p>
+                    </template>
+                </div>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

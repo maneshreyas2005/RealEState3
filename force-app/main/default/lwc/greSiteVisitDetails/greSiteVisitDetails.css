@@ -1,0 +1,8 @@
+/* GRE Site Visit Details component styles */
+.host {
+    display: block;
+}
+
+.slds-card {
+    margin-bottom: 1rem;
+}

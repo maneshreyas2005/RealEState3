@@ -1,0 +1,8 @@
+/* GRE Customer Information component styles */
+.host {
+    display: block;
+}
+
+.slds-card {
+    margin-bottom: 1rem;
+}

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>GRE Customer Search</masterLabel>
+    <description>
+        Screen 2: Search for existing customers by mobile number and email.
+        Searches both Leads and Contacts. GRE selects a match or chooses New Customer.
+    </description>
+    <targets>
+        <target>lightning__AppPage</target>
+        <target>lightning__RecordPage</target>
+        <target>lightning__HomePage</target>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <property name="selectedCustomerId" type="String" role="outputOnly" label="Selected Customer Id" description="Id of the selected Lead or Contact"/>
+            <property name="selectedCustomerType" type="String" role="outputOnly" label="Selected Customer Type" description="Lead or Contact"/>
+            <property name="selectedCustomerName" type="String" role="outputOnly" label="Selected Customer Name"/>
+            <property name="selectedCustomerMobile" type="String" role="outputOnly" label="Selected Customer Mobile"/>
+            <property name="selectedCustomerEmail" type="String" role="outputOnly" label="Selected Customer Email"/>
+            <property name="selectedCustomerCompany" type="String" role="outputOnly" label="Selected Customer Company / Account"/>
+            <property name="isConvertedLead" type="Boolean" role="outputOnly" label="Is Converted Lead"/>
+            <property name="isNewCustomer" type="Boolean" role="outputOnly" label="New Customer Flag" description="Set to true when GRE chooses New Customer"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

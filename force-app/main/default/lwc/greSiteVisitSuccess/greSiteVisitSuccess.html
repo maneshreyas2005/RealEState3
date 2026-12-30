@@ -1,0 +1,101 @@
+<template>
+    <lightning-card title={cardTitle} icon-name={cardIcon}>
+        <div class="slds-p-around_medium slds-grid slds-wrap">
+
+            <!-- Success Header -->
+            <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                <div class="slds-p-around_medium slds-border slds-border_radius-medium slds-background_brand-lightest slds-text-align_center">
+                    <h1 class="slds-text-heading_medium slds-text-color_brand">Site Visit Submitted Successfully!</h1>
+                    <p class="slds-text-color_weak slds-m-top_small">
+                        Your site visit information has been saved.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Customer Summary -->
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_medium">
+                <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Customer Details</h3>
+                <div class="slds-p-around_small slds-border slds-border_radius-medium slds-box slds-theme_shade">
+                    <p><strong>Customer Name:</strong> {customerName || '—'}</p>
+                    <p><strong>Customer Type:</strong> {customerType || '—'}</p>
+                    <template if:true={showExistingCustomerInfo}>
+                        <p class="slds-text-color_weak slds-text-size_small">
+                            Existing customer record reused — no duplicate created.
+                        </p>
+                    </template>
+                    <template if:true={isNewCustomer}>
+                        <p class="slds-text-color_weak slds-text-size_small">
+                            New customer record created.
+                        </p>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Project Summary -->
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_medium">
+                <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Project Details</h3>
+                <div class="slds-p-around_small slds-border slds-border_radius-medium slds-box slds-theme_shade">
+                    <p><strong>Selected Project:</strong> {projectName || '—'}</p>
+                </div>
+            </div>
+
+            <!-- Site Visit Record -->
+            <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Site Visit Record</h3>
+                <div class="slds-p-around_small slds-border slds-border_radius-medium slds-box slds-theme_shade">
+                    <p><strong>Site Visit Number:</strong> {siteVisitNumber || '—'}</p>
+                    <template if:true={siteVisitId}>
+                        <p class="slds-text-color_weak slds-text-size-small">
+                            Record Id: {siteVisitId}
+                        </p>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Lead Information (if created) -->
+            <template if:true={showLeadInfo}>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_medium">
+                    <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Lead Created</h3>
+                    <div class="slds-p-around_small slds-border slds-border_radius-medium slds-box slds-theme_success">
+                        <p><strong>Lead Id:</strong> {leadId}</p>
+                        <p class="slds-text-color_weak slds-text-size-small">
+                            A new Lead was created and assigned to a Pre-Sales owner.
+                        </p>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Opportunity Information (if created) -->
+            <template if:true={showOpportunityInfo}>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_medium">
+                    <h3 class="slds-text-heading_small slds-text-color_weak slds-m-bottom_small">Opportunity Created</h3>
+                    <div class="slds-p-around_small slds-border slds-border_radius-medium slds-box slds-theme_success">
+                        <p><strong>Opportunity Id:</strong> {opportunityId}</p>
+                        <p class="slds-text-color_weak slds-text-size-small">
+                            An Opportunity was created for this customer and project.
+                        </p>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Action Buttons -->
+            <div class="slds-col slds-size_1-of-1 slds-text-align_center slds-m-top_large">
+                <lightning-button
+                    label="Create Another Site Visit"
+                    variant="brand"
+                    onclick={handleNewSiteVisit}
+                    class="slds-m-right_medium">
+                </lightning-button>
+                <template if:true={siteVisitId}>
+                    <lightning-button
+                        label="View Site Visit Record"
+                        variant="outline"
+                        onclick={handleViewSiteVisit}
+                    >
+                    </lightning-button>
+                </template>
+            </div>
+
+        </div>
+    </lightning-card>
+</template>

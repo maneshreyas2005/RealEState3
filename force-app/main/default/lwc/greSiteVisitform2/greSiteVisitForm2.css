@@ -1,0 +1,42 @@
+.project-card {
+    border: 1px solid #dddbda;
+    border-radius: 8px;
+    padding: 16px;
+    cursor: pointer;
+    background: white;
+    transition: all 0.2s ease;
+}
+
+.project-card:hover {
+    border-color: #0176d3;
+}
+
+.project-card.selected {
+    border: 2px solid #0176d3;
+    background-color: #a1ff94;
+}
+
+.border-dark {
+    border: 1px solid #333;
+    border-radius: 8px;
+}
+
+
+.customer-card {
+    border: 1px solid #d8dde6;
+    border-radius: 6px;
+    padding: 16px;
+    cursor: pointer;
+    background: white;
+}
+
+.customer-card:hover {
+    border-color: #0176d3;
+    background: #f3f9ff;
+}
+
+.customer-card.selected {
+    border: 2px solid #0176d3;
+    background: #eef6ff;
+}
+

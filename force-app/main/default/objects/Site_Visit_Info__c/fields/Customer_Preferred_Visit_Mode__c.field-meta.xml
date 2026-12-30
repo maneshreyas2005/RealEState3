@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Customer_Preferred_Visit_Mode__c</fullName>
+    <description>Customer preferred mode of transport for the visit</description>
+    <externalId>false</externalId>
+    <label>Customer Preferred Visit Mode</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>true</sorted>
+            <value>
+                <fullName>Company Transport</fullName>
+                <default>false</default>
+                <label>Company Transport</label>
+            </value>
+            <value>
+                <fullName>Own Transport</fullName>
+                <default>false</default>
+                <label>Own Transport</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

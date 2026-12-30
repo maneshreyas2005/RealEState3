@@ -1,0 +1,8 @@
+/* GRE Project Selector component styles */
+.host {
+    display: block;
+}
+
+.slds-card {
+    margin-bottom: 1rem;
+}

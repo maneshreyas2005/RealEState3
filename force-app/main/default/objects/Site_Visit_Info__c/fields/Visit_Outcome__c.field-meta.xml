@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Visit_Outcome__c</fullName>
+    <description>Outcome of the site visit</description>
+    <externalId>false</externalId>
+    <label>Visit Outcome</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>true</sorted>
+            <value>
+                <fullName>Booking Interested</fullName>
+                <default>false</default>
+                <label>Booking Interested</label>
+            </value>
+            <value>
+                <fullName>Interested</fullName>
+                <default>false</default>
+                <label>Interested</label>
+            </value>
+            <value>
+                <fullName>Need More Time</fullName>
+                <default>false</default>
+                <label>Need More Time</label>
+            </value>
+            <value>
+                <fullName>Negotiation Required</fullName>
+                <default>false</default>
+                <label>Negotiation Required</label>
+            </value>
+            <value>
+                <fullName>Not Interested</fullName>
+                <default>false</default>
+                <label>Not Interested</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

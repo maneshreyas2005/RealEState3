@@ -1,0 +1,89 @@
+<template>
+    <lightning-card title={cardTitle} icon-name={cardIcon}>
+        <div class="slds-p-around_medium slds-grid slds-wrap">
+
+            <!-- Selected Project (Read-only from Screen 1) -->
+            <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                <p class="slds-text-heading_small slds-m-bottom_small">Selected Project</p>
+                <div class="slds-p-around_small slds-border slds-border_radius-medium slds-background_brand-lightest">
+                    <p><strong>Project:</strong> {selectedProjectName || 'Not selected'}</p>
+                    <p class="slds-text-color_weak slds-text-size_small"><strong>Project Id:</strong> {selectedProjectId || 'N/A'}</p>
+                </div>
+            </div>
+
+            <!-- Visit Date -->
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_medium">
+                <lightning-input
+                    label="Site Visit Date *"
+                    type="date"
+                    value={visitDate}
+                    onchange={handleVisitDateChange}
+                    required>
+                </lightning-input>
+            </div>
+
+            <!-- GRE Name -->
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_medium">
+                <lightning-input
+                    label="GRE Name *"
+                    value={greName}
+                    onchange={handleGRENameChange}
+                    required
+                    readonly>
+                </lightning-input>
+            </div>
+
+            <!-- Visit Status -->
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_medium">
+                <lightning-combobox
+                    label="Visit Status *"
+                    value={visitStatus}
+                    options={visitStatusOptions}
+                    onchange={handleVisitStatusChange}
+                    required>
+                </lightning-combobox>
+            </div>
+
+            <!-- Customer Interest Level (Qualification) -->
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_medium">
+                <lightning-combobox
+                    label="Customer Interest Level (Qualification) *"
+                    value={customerInterestLevel}
+                    options={interestLevelOptions}
+                    onchange={handleCustomerInterestLevelChange}
+                    required>
+                </lightning-combobox>
+            </div>
+
+            <!-- Visit Outcome -->
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_medium">
+                <lightning-combobox
+                    label="Visit Outcome"
+                    value={visitOutcome}
+                    options={visitOutcomeOptions}
+                    onchange={handleVisitOutcomeChange}>
+                </lightning-combobox>
+            </div>
+
+            <!-- Customer Remarks / Feedback -->
+            <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                <lightning-textarea
+                    label="Customer Remarks / Feedback"
+                    value={customerRemarks}
+                    onchange={handleCustomerRemarksChange}
+                    placeholder="Enter customer feedback and remarks from the site visit">
+                </lightning-textarea>
+            </div>
+
+            <!-- Validation errors -->
+            <template if:true={validationErrors.length}>
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <template for:each={validationErrors} for:item="error">
+                        <p key={error} class="slds-text-color_error slds-text-size_small">{error}</p>
+                    </template>
+                </div>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

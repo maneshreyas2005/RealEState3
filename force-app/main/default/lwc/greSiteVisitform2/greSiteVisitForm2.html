@@ -1,0 +1,756 @@
+<template>
+  <lightning-card title="GRE Site Visit Registration" icon-name="standard:home">
+    <div class="slds-p-around_medium">
+      <form onsubmit={handleSubmit}>
+        <!-- Progress Section -->
+        <div class="slds-m-bottom_large">
+          <p class="slds-text-body_small slds-text-color_weak">STEP {currentStep} OF 6</p>
+
+          <lightning-progress-indicator current-step={currentStep} type="base" variant="base">
+
+            <lightning-progress-step label="Project" value="1">
+            </lightning-progress-step>
+
+            <lightning-progress-step label="Customer" value="2">
+            </lightning-progress-step>
+
+            <lightning-progress-step label="Personal Details" value="3">
+            </lightning-progress-step>
+
+            <lightning-progress-step label="Requirements" value="4">
+            </lightning-progress-step>
+
+            <lightning-progress-step label="GRE Feedback" value="5">
+            </lightning-progress-step>
+
+            <lightning-progress-step label="Review" value="6">
+            </lightning-progress-step>
+
+          </lightning-progress-indicator>
+        </div>
+        <template lwc:if={showProjectStep}>
+          <!-- Page Heading -->
+          <div class='slds-p-around_large border-dark'>
+            <div class="slds-m-bottom_large">
+              <h2 class="slds-text-heading_medium slds-text-title_bold">
+                Select Project
+              </h2>
+
+              <p class="slds-text-body_regular slds-text-color_weak">
+                Please select the project for which the customer has visited.
+              </p>
+            </div>
+
+            <!-- Project Selection Heading -->
+            <div class="slds-m-bottom_large">
+              <h2 class="slds-text-heading_medium">Select Projects</h2>
+
+              <p class="slds-text-color_weak slds-m-top_x-small">
+                You can select multiple projects visited by the customer.
+              </p>
+            </div>
+
+            <!-- Project Listing -->
+            <div class="slds-grid slds-wrap slds-gutters">
+              <template for:each={filteredProjects} for:item="project">
+                <div key={project.Id}
+                  class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-3 slds-m-bottom_medium">
+                  <div class={project.cardClass} data-id={project.Id} onclick={handleProjectSelect}>
+                    <h3 class="slds-text-heading_small slds-m-bottom_small">
+                      {project.Name}
+                    </h3>
+
+                    <p class="slds-text-body_small">City: {project.City__c}</p>
+
+                    <p class="slds-text-body_small">
+                      Location: {project.Project_Location__c}
+                    </p>
+
+                    <p class="slds-text-body_small">
+                      Type: {project.Project_Type__c}
+                    </p>
+
+                    <div class="slds-m-top_small">
+                      <lightning-badge label={project.Project_Status__c}>
+                      </lightning-badge>
+                    </div>
+
+                    <template lwc:if={project.isSelected}>
+                      <div class="slds-m-top_small">
+                        <lightning-badge label="Selected"> </lightning-badge>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+              </template>
+            </div>
+
+            <!-- Selected Projects Count -->
+            <div class="slds-m-top_medium">
+              <p class="slds-text-body_regular">
+                Selected Projects: {selectedProjectIds.length}
+              </p>
+            </div>
+
+            <!-- Footer -->
+            <div class="slds-grid slds-grid_align-end slds-m-top_large">
+              <lightning-button label="Continue" variant="brand" type="button" onclick={handleNext}
+                disabled={isNextDisabled}>
+              </lightning-button>
+            </div>
+          </div>
+        </template>
+
+        <!-- STEP 2: CUSTOMER SEARCH -->
+        <template lwc:if={showCustomerStep}>
+          <div class="slds-p-around_large border-dark">
+
+            <h2 class="slds-text-heading_medium slds-m-bottom_medium">
+              Step 2: Customer Search
+            </h2>
+
+            <p class="slds-m-bottom_medium">
+              Enter customer mobile number to check whether the customer
+              already exists in Salesforce.
+            </p>
+
+            <!-- Mobile Number -->
+            <div class="slds-grid slds-wrap slds-gutters">
+
+              <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                <lightning-input type="tel" label="Customer Mobile Number" value={mobileNumber}
+                  onchange={handleMobileChange} placeholder="Enter mobile number" required>
+                </lightning-input>
+              </div>
+
+              <!-- Search Button -->
+              <div class="slds-col slds-size_1-of-1 slds-m-top_large">
+                <lightning-button label="Search Customer" variant="brand" type="button" onclick={handleCustomerSearch}
+                  disabled={isSearchDisabled}>
+                </lightning-button>
+              </div>
+
+            </div>
+
+            <!-- Loading -->
+            <template lwc:if={isLoading}>
+              <div class="slds-m-top_medium">
+                <lightning-spinner alternative-text="Searching customer..." size="medium">
+                </lightning-spinner>
+              </div>
+            </template>
+
+            <!-- Customer Search Results -->
+            <template lwc:if={showResults}>
+              <div class="slds-m-top_large">
+
+                <h3 class="slds-text-heading_small slds-m-bottom_medium">
+                  Existing Customer Records
+                </h3>
+
+                <template for:each={customerResults} for:item="customer">
+                  <div key={customer.id} class={customer.cardClass} data-id={customer.id}
+                    onclick={handleCustomerSelect}>
+
+                    <div class="slds-grid slds-grid_align-spread">
+
+                      <div>
+                        <p class="slds-text-heading_small">
+                          {customer.name}
+                        </p>
+
+                        <p>Mobile: {customer.phone}</p>
+                        <p>Email: {customer.email}</p>
+                        <p>Record Type: {customer.type}</p>
+
+                        <template lwc:if={customer.accountName}>
+                          <p>Account: {customer.accountName}</p>
+                        </template>
+                      </div>
+
+                      <template lwc:if={customer.isSelected}>
+                        <lightning-badge label="Selected">
+                        </lightning-badge>
+                      </template>
+
+                    </div>
+                  </div>
+                </template>
+
+              </div>
+            </template>
+
+            <!-- No Customer Found -->
+            <template lwc:if={noCustomerFound}>
+              <div class="slds-m-top_large slds-box slds-theme_info">
+
+                <p class="slds-text-heading_small">
+                  No Existing Customer Found
+                </p>
+
+                <p class="slds-m-top_x-small">
+                  You can proceed with new customer registration.
+                </p>
+
+                <lightning-button label="Register New Customer" variant="brand" class="slds-m-top_medium" type="button"
+                  onclick={handleNewCustomer}>
+                </lightning-button>
+
+              </div>
+            </template>
+
+            <!-- Continue Button -->
+            <div class="slds-m-top_large">
+              <lightning-button label="Continue" variant="brand" type="button" onclick={handleCustomerNext}
+                disabled={isCustomerNextDisabled}>
+              </lightning-button>
+            </div>
+
+          </div>
+        </template>
+
+        <!-- STEP 3: PERSONAL DETAILS -->
+        <template lwc:if={showPersonalDetailsStep}>
+
+          <div class="slds-p-around_medium">
+
+            <h2 class="slds-text-heading_medium slds-m-bottom_medium">
+              Personal Details
+            </h2>
+
+            <p class="slds-text-color_weak slds-m-bottom_medium">
+              Verify and complete the customer's personal information.
+            </p>
+
+            <div class="slds-grid slds-wrap">
+
+              <!-- Customer Name -->
+              <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                <lightning-input label="Customer Name" value={customerName} onchange={handleCustomerNameChange}
+                  required>
+                </lightning-input>
+              </div>
+
+              <!-- Mobile Number -->
+              <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                <lightning-input type="tel" label="Mobile Number" value={personalMobile}
+                  onchange={handlePersonalMobileChange} required>
+                </lightning-input>
+              </div>
+
+              <!-- Email Address -->
+              <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                <lightning-input type="email" label="Email Address" value={emailAddress} onchange={handleEmailChange}>
+                </lightning-input>
+              </div>
+
+              <!-- Alternate Contact Number -->
+              <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                <lightning-input type="tel" label="Alternate Contact Number" value={alternateContactNumber}
+                  onchange={handleAlternateContactChange}>
+                </lightning-input>
+              </div>
+
+              <!-- Occupation -->
+              <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                <lightning-combobox label="Occupation" value={customerOccupation} options={occupationOptions}
+                  onchange={handleOccupationChange}>
+                </lightning-combobox>
+              </div>
+
+              <!-- Company Name -->
+              <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                <lightning-input label="Company Name" value={companyName} onchange={handleCompanyNameChange}>
+                </lightning-input>
+              </div>
+
+              <!-- Marital Status -->
+              <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                <lightning-combobox label="Marital Status" value={maritalStatus} options={maritalStatusOptions}
+                  onchange={handleMaritalStatusChange}>
+                </lightning-combobox>
+              </div>
+
+              <!-- Family Size -->
+              <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                <lightning-input type="number" label="Family Size" value={familySize} onchange={handleFamilySizeChange}
+                  min="1" max="20">
+                </lightning-input>
+              </div>
+
+              <!-- Preferred Language -->
+              <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_x-small slds-m-bottom_small">
+                <lightning-combobox label="Preferred Language" value={preferredLanguage}
+                  options={preferredLanguageOptions} onchange={handlePreferredLanguageChange}>
+                </lightning-combobox>
+              </div>
+
+              <!-- Preferred Contact Method -->
+              <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_x-small slds-m-bottom_small">
+                <lightning-combobox label="Preferred Contact Method" value={preferredContactMethod}
+                  options={preferredContactMethodOptions} onchange={handlePreferredContactMethodChange}>
+                </lightning-combobox>
+              </div>
+
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="slds-grid slds-grid_align-end slds-m-top_large">
+
+              <lightning-button label="Previous" type="button" onclick={handlePrevious}>
+              </lightning-button>
+
+              <lightning-button label="Continue" variant="brand" type="button" class="slds-m-left_small"
+                onclick={handlePersonalDetailsNext}>
+              </lightning-button>
+
+            </div>
+
+          </div>
+
+        </template>
+
+
+        <!-- STEP 4: CUSTOMER REQUIREMENTS -->
+        <template lwc:if={showRequirementsStep}>
+
+          <div class="slds-p-around_large border-dark">
+
+            <h2 class="slds-text-heading_medium slds-m-bottom_medium">
+              Customer Requirements
+            </h2>
+
+            <!-- Property Preferences -->
+            <div class="slds-box slds-m-bottom_medium">
+
+              <h3 class="slds-text-heading_small slds-m-bottom_medium">
+                Property Preferences
+              </h3>
+
+              <div class="slds-grid slds-wrap slds-gutters">
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-combobox label="Property Type" value={propertyType} options={propertyTypeOptions}
+                    onchange={handlePropertyTypeChange}>
+                  </lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-combobox label="Purpose of Purchase" value={purposeOfPurchase} options={purposeOptions}
+                    onchange={handlePurposeChange}>
+                  </lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-combobox label="Preferred Configuration" value={preferredConfiguration}
+                    options={configurationOptions} onchange={handleConfigurationChange}>
+                  </lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input type="text" label="Preferred Location" value={preferredLocation}
+                    onchange={handlePreferredLocationChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input type="number" label="Minimum Carpet Area" value={minimumCarpetArea}
+                    onchange={handleMinimumAreaChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input type="number" label="Maximum Carpet Area" value={maximumCarpetArea}
+                    onchange={handleMaximumAreaChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-combobox label="Preferred Floor" value={preferredFloor} options={preferredFloorOptions}
+                    onchange={handlePreferredFloorChange}>
+                  </lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-combobox label="Preferred Facing" value={preferredFacing} options={preferredFacingOptions}
+                    onchange={handlePreferredFacingChange}>
+                  </lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1">
+                  <lightning-textarea label="Preferred Amenities" value={preferredAmenities}
+                    onchange={handlePreferredAmenitiesChange}>
+                  </lightning-textarea>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Budget & Timeline -->
+            <div class="slds-box slds-m-bottom_medium">
+
+              <h3 class="slds-text-heading_small slds-m-bottom_medium">
+                Budget & Buying Timeline
+              </h3>
+
+              <div class="slds-grid slds-wrap slds-gutters">
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input type="number" label="Budget" value={budget} onchange={handleBudgetChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-combobox label="Budget Flexibility" value={budgetFlexibility}
+                    options={budgetFlexibilityOptions} onchange={handleBudgetFlexibilityChange}>
+                  </lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-combobox label="Buying Timeline" value={buyingTimeline} options={buyingTimelineOptions}
+                    onchange={handleBuyingTimelineChange}>
+                  </lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-combobox label="Furnishing Preference" value={furnishingPreference}
+                    options={furnishingOptions} onchange={handleFurnishingChange}>
+                  </lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-combobox label="Possession Preference" value={possessionPreference}
+                    options={possessionOptions} onchange={handlePossessionChange}>
+                  </lightning-combobox>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Financial Details -->
+            <div class="slds-box">
+
+              <h3 class="slds-text-heading_small slds-m-bottom_medium">
+                Financial Details
+              </h3>
+
+              <div class="slds-grid slds-wrap slds-gutters">
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input type="checkbox" label="Loan Required" checked={loanRequired}
+                    onchange={handleLoanRequiredChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-combobox label="Funding Type" value={fundingType} options={fundingTypeOptions}
+                    onchange={handleFundingTypeChange}>
+                  </lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input label="Preferred Bank" value={preferredBank} onchange={handlePreferredBankChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-combobox label="Loan Approval Status" value={loanApprovalStatus}
+                    options={loanApprovalOptions} onchange={handleLoanApprovalChange}>
+                  </lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input type="number" label="Expected Monthly EMI" value={expectedMonthlyEmi}
+                    onchange={handleEmiChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-combobox label="Down Payment Readiness" value={downPaymentReadiness}
+                    options={downPaymentOptions} onchange={handleDownPaymentChange}>
+                  </lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input type="checkbox" label="Parking Required" checked={parkingRequired}
+                    onchange={handleParkingChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input type="number" label="Number of Parking Spaces" value={numberOfParkingSpaces}
+                    onchange={handleParkingSpacesChange}>
+                  </lightning-input>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="slds-grid slds-grid_align-end slds-m-top_large">
+
+              <lightning-button label="Previous" type="button" onclick={handlePrevious}>
+              </lightning-button>
+
+              <lightning-button label="Continue" type="button" variant="brand" class="slds-m-left_small"
+                onclick={handleRequirementsNext}>
+              </lightning-button>
+
+            </div>
+
+          </div>
+        </template>
+
+
+        <!-- STEP 5: GRE FEEDBACK -->
+        <template lwc:if={showGreFeedbackStep}>
+
+          <div class="slds-p-around_large border-dark">
+
+            <h2 class="slds-text-heading_medium slds-m-bottom_medium">
+              GRE Feedback & Follow-up
+            </h2>
+
+            <!-- Visit Feedback -->
+            <div class="slds-box slds-m-bottom_medium">
+
+              <h3 class="slds-text-heading_small slds-m-bottom_medium">
+                Visit Feedback
+              </h3>
+
+              <div class="slds-grid slds-wrap slds-gutters">
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-combobox label="Customer Interest Level" value={customerInterestLevel}
+                    options={interestLevelOptions} onchange={handleInterestLevelChange}>
+                  </lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-combobox label="Customer Priority" value={customerPriority}
+                    options={customerPriorityOptions} onchange={handleCustomerPriorityChange}>
+                  </lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1">
+                  <lightning-textarea label="Customer Remarks" value={customerRemarks}
+                    onchange={handleCustomerRemarksChange}>
+                  </lightning-textarea>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input label="Amenities Shown" value={amenitiesShown} onchange={handleAmenitiesShownChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input label="Units Shown" value={unitsShown} onchange={handleUnitsShownChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input label="Tower Visited" value={towerVisited} onchange={handleTowerVisitedChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input type="checkbox" label="Sample Flat Visited" checked={sampleFlatVisited}
+                    onchange={handleSampleFlatVisitedChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input type="checkbox" label="Floor Plan Shared" checked={floorPlanShared}
+                    onchange={handleFloorPlanSharedChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input type="checkbox" label="Brochure Shared" checked={brochureShared}
+                    onchange={handleBrochureSharedChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input type="checkbox" label="Price Sheet Shared" checked={priceSheetShared}
+                    onchange={handlePriceSheetSharedChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input type="checkbox" label="RERA Details Shared" checked={reraDetailsShared}
+                    onchange={handleReraDetailsSharedChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input type="checkbox" label="Construction Status Explained"
+                    checked={constructionStatusExplained} onchange={handleConstructionStatusChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1">
+                  <lightning-textarea label="Most Liked Feature" value={mostLikedFeature}
+                    onchange={handleMostLikedFeatureChange}>
+                  </lightning-textarea>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1">
+                  <lightning-textarea label="Least Liked Feature" value={leastLikedFeature}
+                    onchange={handleLeastLikedFeatureChange}>
+                  </lightning-textarea>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1">
+                  <lightning-textarea label="Customer Objections" value={customerObjections}
+                    onchange={handleCustomerObjectionsChange}>
+                  </lightning-textarea>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Follow-up -->
+            <div class="slds-box">
+
+              <h3 class="slds-text-heading_small slds-m-bottom_medium">
+                Follow-up Details
+              </h3>
+
+              <div class="slds-grid slds-wrap slds-gutters">
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input type="checkbox" label="Follow-up Required" checked={followUpRequired}
+                    onchange={handleFollowUpRequiredChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <lightning-input type="date" label="Next Follow-up Date" value={nextFollowUpDate}
+                    onchange={handleNextFollowUpDateChange}>
+                  </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1">
+                  <lightning-textarea label="Next Action" value={nextAction} onchange={handleNextActionChange}>
+                  </lightning-textarea>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="slds-grid slds-grid_align-end slds-m-top_large">
+
+              <lightning-button label="Previous" type="button" onclick={handlePrevious}>
+              </lightning-button>
+
+              <lightning-button label="Continue" type="button" variant="brand" class="slds-m-left_small"
+                onclick={handleGreFeedbackNext}>
+              </lightning-button>
+
+            </div>
+
+          </div>
+        </template>
+
+
+
+        <!-- STEP 6: COMPLETE REVIEW -->
+
+        <template lwc:if={showReviewStep}>
+
+          <div class="slds-p-around_large border-dark">
+
+            <!-- Heading -->
+            <div class="slds-m-bottom_large">
+
+              <h2 class="slds-text-heading_medium slds-m-bottom_small">
+                Review Site Visit Registration
+              </h2>
+
+              <p class="slds-text-color_weak">
+                Please verify all the information entered before submitting
+                the site visit registration.
+              </p>
+
+            </div>
+
+            <!-- Review Sections -->
+
+            <template for:each={reviewSections} for:item="section">
+
+              <div key={section.title} class="slds-box slds-m-bottom_medium">
+
+                <!-- Section Heading -->
+                <h3 class="slds-text-heading_small slds-m-bottom_medium">
+
+                  {section.title}
+
+                </h3>
+
+                <!-- Section Data -->
+
+                <div class="slds-grid slds-wrap slds-gutters">
+
+                  <template for:each={section.rows} for:item="item">
+
+                    <div key={item.label} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+
+                      <p class="slds-text-color_weak slds-text-body_small">
+                        {item.label}
+                      </p>
+
+                      <p class="slds-text-body_regular slds-text-title_bold">
+                        {item.value}
+                      </p>
+
+                    </div>
+
+                  </template>
+
+                </div>
+
+              </div>
+
+            </template>
+
+            <!-- Confirmation Message -->
+
+            <div class="slds-box slds-theme_info slds-m-top_medium">
+
+              <div class="slds-grid slds-grid_vertical-align-center">
+
+                <lightning-icon icon-name="utility:info" size="small" class="slds-m-right_small">
+                </lightning-icon>
+
+                <p>
+                  Please ensure all customer details and visit information
+                  are correct before submitting.
+                </p>
+
+              </div>
+
+            </div>
+
+            <!-- Navigation -->
+
+            <div class="slds-grid slds-grid_align-end slds-m-top_large">
+
+              <lightning-button label="Previous" type="button" onclick={handlePrevious}>
+              </lightning-button>
+
+              <lightning-button label="Submit Registration" type="submit" variant="brand" class="slds-m-left_small">
+              </lightning-button>
+
+            </div>
+
+          </div>
+
+        </template>
+
+
+      </form>
+    </div>
+  </lightning-card>
+</template>

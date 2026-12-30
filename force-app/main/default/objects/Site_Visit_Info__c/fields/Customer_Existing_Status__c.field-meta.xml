@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Customer_Existing_Status__c</fullName>
+    <description>Indicates whether the customer is an existing Lead, existing Contact, or a new customer</description>
+    <externalId>false</externalId>
+    <label>Customer Existing Status</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>true</sorted>
+            <value>
+                <fullName>Existing Contact</fullName>
+                <default>false</default>
+                <label>Existing Contact</label>
+            </value>
+            <value>
+                <fullName>Existing Lead</fullName>
+                <default>false</default>
+                <label>Existing Lead</label>
+            </value>
+            <value>
+                <fullName>New Customer</fullName>
+                <default>false</default>
+                <label>New Customer</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Visit_Cancellation_Reason__c</fullName>
+    <description>Reason for cancellation of the site visit</description>
+    <externalId>false</externalId>
+    <label>Visit Cancellation Reason</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>true</sorted>
+            <value>
+                <fullName>Customer Unavailable</fullName>
+                <default>false</default>
+                <label>Customer Unavailable</label>
+            </value>
+            <value>
+                <fullName>Location Issue</fullName>
+                <default>false</default>
+                <label>Location Issue</label>
+            </value>
+            <value>
+                <fullName>Other</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
+            <value>
+                <fullName>Schedule Conflict</fullName>
+                <default>false</default>
+                <label>Schedule Conflict</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

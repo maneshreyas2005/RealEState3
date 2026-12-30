@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Customer_Search_Mobile__c</fullName>
+    <description>Mobile number used to search for an existing customer record</description>
+    <externalId>false</externalId>
+    <label>Customer Search Mobile</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Phone</type>
+    <unique>false</unique>
+</CustomField>

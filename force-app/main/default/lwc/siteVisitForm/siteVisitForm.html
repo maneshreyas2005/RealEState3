@@ -1,6 +1,264 @@
 <template>
-    <lightning-card title="siteVisitorm" icon-name="custom:custom15">
-        <div class="slds-card__body slds-card__body_inner">Hello, {name}!</div>
+    <lightning-card title="Site Visit Form" icon-name="standard:event">
+        <div class="slds-p-around_medium slds-grid slds-wrap">
 
+            <!-- SCREEN 1 - Visitor Search -->
+            <template if:true={showScreen1}>
+                <section class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-card title="Step 1: Search Visitor / Lead" class="slds-m-bottom_medium">
+                        <div class="slds-p-around_medium">
+
+                            <!-- First Name -->
+                            <lightning-input
+                                label="First Name"
+                                value={visitorFirstName}
+                                onchange={handleVisitorFirstNameChange}
+                                required>
+                            </lightning-input>
+
+                            <!-- Phone No -->
+                            <lightning-input
+                                label="Phone No"
+                                type="tel"
+                                value={visitorPhone}
+                                onchange={handleVisitorPhoneChange}
+                                required>
+                            </lightning-input>
+
+                            <!-- Search Button -->
+                            <lightning-button
+                                label="Search Lead"
+                                variant="brand"
+                                onclick={handleSearchLeads}
+                                disabled={isLoading}
+                                class="slds-m-top_medium">
+                            </lightning-button>
+
+                            <!-- Loading indicator -->
+                            <template if:true={isLoading}>
+                                <lightning-spinner alternative-text="Searching..." class="slds-m-top_small"></lightning-spinner>
+                            </template>
+
+                            <!-- Search Results -->
+                            <template if:true={hasSearchResults}>
+                                <div class="slds-m-top_medium">
+                                    <p class="slds-text-heading_small slds-m-bottom_small">Select a Lead:</p>
+                                    <template for:each={searchResults} for:item="lead">
+                                        <lightning-button
+                                            key={lead.Id}
+                                            data-id={lead.Id}
+                                            label={lead.label}
+                                            variant="base"
+                                            onclick={handleLeadSelect}
+                                            class="slds-m-right_small slds-m-bottom_x-small">
+                                        </lightning-button>
+                                    </template>
+                                </div>
+                            </template>
+
+                            <!-- Selected Lead Display -->
+                            <template if:true={selectedLead}>
+                                <div class="slds-m-top_medium slds-p-around_small slds-border slds-border_radius-medium slds-background_brand-lightest">
+                                    <p class="slds-text-heading_small slds-m-bottom_small">Selected Lead:</p>
+                                    <p><strong>Name:</strong> {selectedLead.Name}</p>
+                                    <p><strong>Email:</strong> {selectedLead.Email || 'N/A'}</p>
+                                    <p><strong>Phone:</strong> {selectedLead.Phone || 'N/A'}</p>
+                                    <lightning-button
+                                        label="Clear Selection"
+                                        variant="base"
+                                        onclick={handleClearLead}
+                                        class="slds-m-top_x-small">
+                                    </lightning-button>
+                                </div>
+                            </template>
+
+                            <!-- Proceed to Screen 2 -->
+                            <lightning-button
+                                label="Next: Visit Details"
+                                variant="brand"
+                                onclick={handleNextToScreen2}
+                                class="slds-m-top_medium">
+                            </lightning-button>
+
+                        </div>
+                    </lightning-card>
+                </section>
+            </template>
+
+            <!-- SCREEN 2 - Site Visit Details -->
+            <template if:true={showScreen2}>
+                <section class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_medium">
+                    <lightning-card title="Customer Details" class="slds-m-bottom_medium">
+                        <div class="slds-p-around_medium">
+
+                            <!-- Lead Name (pre-filled from Lead) -->
+                            <lightning-input
+                                label="Lead Name"
+                                value={siteVisit.Lead_Name__c}
+                                readonly>
+                            </lightning-input>
+
+                            <!-- Lead Email (pre-filled from Lead) -->
+                            <lightning-input
+                                label="Lead Email"
+                                type="email"
+                                value={siteVisit.Lead_Email__c}
+                                readonly>
+                            </lightning-input>
+
+                            <!-- Lead Phone (pre-filled from Lead) -->
+                            <lightning-input
+                                label="Lead Phone"
+                                type="tel"
+                                value={siteVisit.Lead_Phone__c}
+                                readonly>
+                            </lightning-input>
+
+                            <!-- Lead Company (pre-filled from Lead) -->
+                            <lightning-input
+                                label="Lead Company"
+                                value={siteVisit.Lead_Company__c}
+                                readonly>
+                            </lightning-input>
+
+                            <!-- Lead Budget (pre-filled from Lead) -->
+                            <lightning-input
+                                label="Lead Budget"
+                                type="number"
+                                value={siteVisit.Lead_Budget__c}
+                                step="0.01"
+                                readonly>
+                            </lightning-input>
+
+                            <!-- Customer Name (editable) -->
+                            <lightning-input
+                                label="Customer Name"
+                                value={siteVisit.Customer_Name__c}
+                                onchange={handleCustomerNameChange}
+                                required>
+                            </lightning-input>
+
+                            <!-- Email (editable) -->
+                            <lightning-input
+                                label="Email"
+                                type="email"
+                                value={siteVisit.Email__c}
+                                onchange={handleEmailChange}
+                                required>
+                            </lightning-input>
+
+                            <!-- Phone No (editable) -->
+                            <lightning-input
+                                label="Phone No"
+                                type="tel"
+                                value={siteVisit.Phone_No__c}
+                                onchange={handlePhoneChange}
+                                required>
+                            </lightning-input>
+
+                        </div>
+                    </lightning-card>
+                </section>
+
+                <section class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_medium">
+                    <lightning-card title="Visit Details" class="slds-m-bottom_medium">
+                        <div class="slds-p-around_medium">
+
+                            <!-- GRE Name Lookup - defaults to current user -->
+                            <lightning-input
+                                label="GRE Name"
+                                type="lookup"
+                                value={siteVisit.GRE_Name__c}
+                                onchange={handleGRENameChange}
+                                required>
+                            </lightning-input>
+
+                            <!-- Actual Visit Date & Time -->
+                            <lightning-input
+                                label="Actual Visit Date & Time"
+                                type="datetime-local"
+                                value={siteVisit.Actual_Visit_Date_Time__c}
+                                onchange={handleVisitDateTimeChange}
+                                required>
+                            </lightning-input>
+
+                            <!-- Visit Status - defaults to Scheduled -->
+                            <lightning-combobox
+                                label="Visit Status"
+                                value={siteVisit.Visit_Status__c}
+                                options={visitStatusOptions}
+                                onchange={handleVisitStatusChange}
+                                required>
+                            </lightning-combobox>
+
+                        </div>
+                    </lightning-card>
+                </section>
+
+                <section class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-right_medium">
+                    <lightning-card title="Customer Feedback" class="slds-m-bottom_medium">
+                        <div class="slds-p-around_medium">
+
+                            <!-- Customer Feedback -->
+                            <lightning-textarea
+                                label="Customer Feedback"
+                                value={siteVisit.Customer_Feedback__c}
+                                onchange={handleCustomerFeedbackChange}>
+                            </lightning-textarea>
+
+                            <!-- Customer Interest After Visit -->
+                            <lightning-combobox
+                                label="Customer Interest After Visit"
+                                value={siteVisit.Customer_Interest_After_Visit__c}
+                                options={customerInterestOptions}
+                                onchange={handleCustomerInterestChange}>
+                            </lightning-combobox>
+
+                            <!-- GRE Remarks -->
+                            <lightning-textarea
+                                label="GRE Remarks"
+                                value={siteVisit.GRE_Remarks__c}
+                                onchange={handleGRERemarksChange}>
+                            </lightning-textarea>
+
+                        </div>
+                    </lightning-card>
+                </section>
+
+                <section class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-left_medium">
+                    <lightning-card title="Sales Handover" class="slds-m-bottom_medium">
+                        <div class="slds-p-around_medium">
+
+                            <!-- Handover Status -->
+                            <lightning-combobox
+                                label="Handover Status"
+                                value={siteVisit.Handover_Status__c}
+                                options={handoverStatusOptions}
+                                onchange={handleHandoverStatusChange}>
+                            </lightning-combobox>
+
+                        </div>
+                    </lightning-card>
+                </section>
+
+                <!-- Action Buttons -->
+                <section class="slds-col slds-size_1-of-1 slds-p-around_medium slds-text-align_center">
+                    <lightning-button
+                        label="Back"
+                        variant="base"
+                        onclick={handleBackToScreen1}
+                        class="slds-m-right_medium">
+                    </lightning-button>
+                    <lightning-button
+                        label="Create Site Visit"
+                        variant="brand"
+                        onclick={handleSubmit}
+                        disabled={isSubmitting}
+                        class="slds-button_medium">
+                    </lightning-button>
+                </section>
+            </template>
+
+        </div>
     </lightning-card>
 </template>

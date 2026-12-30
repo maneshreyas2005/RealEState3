@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sales_Executive_Assigned__c</fullName>
+    <description>Sales executive assigned to handle the customer</description>
+    <label>Sales Executive Assigned</label>
+    <referenceTo>User</referenceTo>
+    <relationshipLabel>Site Visit Infos</relationshipLabel>
+    <relationshipName>Sales_Exec_Site_Visit_Infos</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Budget_Flexibility__c</fullName>
+    <description>Flexibility in the customer budget</description>
+    <externalId>false</externalId>
+    <label>Budget Flexibility</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>true</sorted>
+            <value>
+                <fullName>Fixed</fullName>
+                <default>false</default>
+                <label>Fixed</label>
+            </value>
+            <value>
+                <fullName>Highly Flexible</fullName>
+                <default>false</default>
+                <label>Highly Flexible</label>
+            </value>
+            <value>
+                <fullName>Slightly Flexible</fullName>
+                <default>false</default>
+                <label>Slightly Flexible</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

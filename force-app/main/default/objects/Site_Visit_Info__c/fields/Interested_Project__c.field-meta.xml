@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Interested_Project__c</fullName>
+    <description>Lookup to the Project record the customer is interested in</description>
+    <label>Interested Project</label>
+    <referenceTo>Project__c</referenceTo>
+    <relationshipLabel>Site Visit Infos</relationshipLabel>
+    <relationshipName>Site_Visit_Infos</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
